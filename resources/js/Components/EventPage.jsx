@@ -26,7 +26,7 @@ function EventPage({ event, onBack }) {
         <div className="p-6 sm:p-10">
           {/* Badge de categoría */}
           <span className="inline-block rounded-full border border-blue-200/60 bg-blue-50 px-3.5 py-1 text-xs font-bold tracking-wider text-blue-800 uppercase">
-            {event.category}
+            {event.category?.name}
           </span>
 
           {/* Título y descripción */}

@@ -1,0 +1,1006 @@
+﻿
+===== routes/web.php =====
+
+<?php
+
+use App\Http\Controllers\EventController;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+Route::get('/', function () {
+    return Inertia::render('Home');
+});
+
+Route::get('/eventos', [EventController::class, 'index']);
+
+===== bootstrap/app.php =====
+
+<?php
+
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [
+            \App\Http\Middleware\HandleInertiaRequests::class,
+        ]);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        //
+    })->create();
+
+===== app/Http/Controllers/EventController.php =====
+
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Event;
+use Inertia\Inertia;
+
+class EventController extends Controller
+{
+    public function index()
+    {
+        $events = Event::orderBy('date')->get();
+
+        return Inertia::render('Events/Index', [
+            'events' => $events,
+        ]);
+    }
+}
+
+===== app/Http/Middleware/HandleInertiaRequests.php =====
+
+<?php
+
+namespace App\Http\Middleware;
+
+use Illuminate\Http\Request;
+use Inertia\Middleware;
+
+class HandleInertiaRequests extends Middleware
+{
+    /**
+     * The root template that's loaded on the first page visit.
+     *
+     * @see https://inertiajs.com/server-side-setup#root-template
+     *
+     * @var string
+     */
+    protected $rootView = 'app';
+
+    /**
+     * Determines the current asset version.
+     *
+     * @see https://inertiajs.com/asset-versioning
+     */
+    public function version(Request $request): ?string
+    {
+        return parent::version($request);
+    }
+
+    /**
+     * Define the props that are shared by default.
+     *
+     * @see https://inertiajs.com/shared-data
+     *
+     * @return array<string, mixed>
+     */
+    public function share(Request $request): array
+    {
+        return [
+            ...parent::share($request),
+            //
+        ];
+    }
+}
+
+
+===== app/Models/Event.php =====
+
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Event extends Model
+{
+    protected $fillable = [
+        'title', 'description', 'category',
+        'date', 'location', 'image', 'price',
+    ];
+}
+
+===== app/Models/User.php =====
+
+<?php
+
+namespace App\Models;
+
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+}
+
+
+===== database/migrations/2026_11_17_000254_create_events_table.php =====
+
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('events', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->text('description');
+            $table->string('category');
+            $table->date('date');
+            $table->string('location');
+            $table->string('image');
+            $table->decimal('price', 10, 2);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('events');
+    }
+};
+
+===== database/seeders/DatabaseSeeder.php =====
+
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\User;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    use WithoutModelEvents;
+
+    /**
+     * Seed the application's database.
+     */
+    public function run(): void
+    {
+        // User::factory(10)->create();
+
+        User::factory()->create([
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+        ]);
+    }
+}
+
+
+===== database/seeders/EventSeeder.php =====
+
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Event;
+use Illuminate\Database\Seeder;
+
+class EventSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $events = [
+            [
+                'title' => 'Torneo de FÃºtbol Plaza Huincul',
+                'description' => 'Encuentro deportivo con equipos locales.',
+                'category' => 'FÃºtbol',
+                'date' => '2026-11-21',
+                'location' => 'Plaza Huincul, NeuquÃ©n',
+                'image' => '/images/cancha_futbol.jpg',
+                'price' => 55000,
+            ],
+            [
+                'title' => 'Torneo Infantil de FÃºtbol',
+                'description' => 'Encuentro de fÃºtbol para categorÃ­as iniciales.',
+                'category' => 'FÃºtbol',
+                'date' => '2026-12-05',
+                'location' => 'Plaza Huincul, NeuquÃ©n',
+                'image' => '/images/futbol-infantil.jpg',
+                'price' => 0,
+            ],
+            [
+                'title' => 'ClÃ­nica de BÃ¡squet para categorÃ­as iniciales',
+                'description' => 'ClÃ­nica de entrenamiento dictada por el ex-campeÃ³n olÃ­mpico Walter Hermann.',
+                'category' => 'BÃ¡squet',
+                'date' => '2026-11-15',
+                'location' => 'Plaza Huincul, NeuquÃ©n',
+                'image' => '/images/clinica-Herman2.jpg',
+                'price' => 20000,
+            ],
+            [
+                'title' => 'Encuentro de BÃ¡squet Juvenil',
+                'description' => 'Jornada deportiva para jÃ³venes jugadores.',
+                'category' => 'BÃ¡squet',
+                'date' => '2027-01-10',
+                'location' => 'Plaza Huincul, NeuquÃ©n',
+                'image' => '/images/basquet2.jpg',
+                'price' => 10000,
+            ],
+            [
+                'title' => 'Torneo de VÃ³ley',
+                'description' => 'Encuentro de vÃ³ley con equipos de diferentes localidades.',
+                'category' => 'VÃ³ley',
+                'date' => '2026-12-13',
+                'location' => 'Plaza Huincul, NeuquÃ©n',
+                'image' => '/images/Voley-femenino.jpeg',
+                'price' => 0,
+            ],
+            [
+                'title' => 'Copa Provincial de VÃ³ley',
+                'description' => 'Competencia provincial de vÃ³ley.',
+                'category' => 'VÃ³ley',
+                'date' => '2026-11-08',
+                'location' => 'Plaza Huincul, NeuquÃ©n',
+                'image' => '/images/cancha_basket.jpg',
+                'price' => 0,
+            ],
+            [
+                'title' => 'Competencia de NataciÃ³n',
+                'description' => 'Jornada de nataciÃ³n para diferentes categorÃ­as.',
+                'category' => 'NataciÃ³n',
+                'date' => '2026-12-12',
+                'location' => 'Plaza Huincul, NeuquÃ©n',
+                'image' => '/images/pileta2.jpg',
+                'price' => 25000,
+            ],
+            [
+                'title' => 'Torneo Regional de PÃ¡del',
+                'description' => 'Competencia de pÃ¡del en parejas.',
+                'category' => 'PÃ¡del',
+                'date' => '2027-01-24',
+                'location' => 'Plaza Huincul, NeuquÃ©n',
+                'image' => '/images/padel-fem.jpg',
+                'price' => 45000,
+            ],
+            [
+                'title' => 'Encuentro de PÃ¡del',
+                'description' => 'Jornada recreativa y deportiva de pÃ¡del.',
+                'category' => 'PÃ¡del',
+                'date' => '2027-02-07',
+                'location' => 'Plaza Huincul, NeuquÃ©n',
+                'image' => '/images/complejo-deportivo2.jpg',
+                'price' => 30000,
+            ],
+            [
+                'title' => 'ExhibiciÃ³n de Boxeo',
+                'description' => 'Encuentro de boxeo con exhibiciones deportivas.',
+                'category' => 'Boxeo',
+                'date' => '2027-07-18',
+                'location' => 'Plaza Huincul, NeuquÃ©n',
+                'image' => '/images/ring-box.jpg',
+                'price' => 20000,
+            ],
+        ];
+
+        foreach ($events as $event) {
+            Event::create($event);
+        }
+    }
+}
+
+===== resources/css/app.css =====
+
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.{js,jsx}';
+
+/* Identidad visual â€” Club AtlÃ©tico Plaza Huincul */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-slate-50 font-sans text-slate-900 antialiased;
+}
+
+===== resources/js/app.jsx =====
+
+import '../css/app.css';
+import './bootstrap';
+import { createInertiaApp } from '@inertiajs/react';
+import { createRoot } from 'react-dom/client';
+
+createInertiaApp({
+    resolve: (name) => {
+        const pages = import.meta.glob('./Pages/**/*.jsx', { eager: true });
+        return pages[`./Pages/${name}.jsx`];
+    },
+    setup({ el, App, props }) {
+        createRoot(el).render(<App {...props} />);
+    },
+});
+
+===== resources/views/app.blade.php =====
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Club Plaza</title>
+    @viteReactRefresh
+    @vite(['resources/css/app.css', 'resources/js/app.jsx'])
+    @inertiaHead
+</head>
+<body>
+    @inertia
+</body>
+</html>
+
+===== resources/js/Pages/Home.jsx =====
+
+export default function Home() {
+    return (
+        <div className="p-6">
+            <h1 className="text-3xl font-bold text-blue-800">
+                Laravel + Inertia + React funcionando
+            </h1>
+        </div>
+    );
+}
+
+===== resources/js/Pages/Events/Index.jsx =====
+
+import { useState } from 'react';
+import Header from '../../Components/Header';
+import Hero from '../../Components/Hero';
+import CategoryList from '../../Components/CategoryList';
+import SearchBar from '../../Components/SearchBar';
+import EventList from '../../Components/EventList';
+import EmptyState from '../../Components/EmptyState';
+import EventPage from '../../Components/EventPage';
+import Footer from '../../Components/Footer';
+import categories from '../../data/categories';
+
+// Los eventos llegan como prop desde EventController (MySQL)
+export default function Index({ events }) {
+  const [selectedCategory, setSelectedCategory] = useState('Todos');
+  const [search, setSearch] = useState('');
+  // Evento abierto en la pÃ¡gina de detalle (null = pantalla principal)
+  const [selectedEvent, setSelectedEvent] = useState(null);
+
+  // Un Ãºnico listado derivado: se aplican ambos filtros sobre la prop events
+  const query = search.trim().toLowerCase();
+  const filteredEvents = events.filter((event) => {
+    const matchesCategory =
+      selectedCategory === 'Todos' || event.category?.name === selectedCategory;
+    const matchesSearch = event.title.toLowerCase().includes(query);
+    return matchesCategory && matchesSearch;
+  });
+
+  const resetFilters = () => {
+    setSelectedCategory('Todos');
+    setSearch('');
+  };
+
+  const openEvent = (event) => {
+    setSelectedEvent(event);
+    window.scrollTo(0, 0);
+  };
+
+  const closeEvent = () => {
+    setSelectedEvent(null);
+    window.scrollTo(0, 0);
+  };
+
+  // Vista de detalle del evento
+  if (selectedEvent) {
+    return (
+      <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
+        <Header onNavigate={() => setSelectedEvent(null)} />
+        <main className="flex-grow">
+          <EventPage event={selectedEvent} onBack={closeEvent} />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  // Vista principal
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
+      <Header onNavigate={() => setSelectedEvent(null)} />
+
+      <main className="flex-grow pb-16">
+        <Hero />
+
+        <section id="categorias" className="bg-white border-b border-blue-100 py-6">
+          <CategoryList
+            categories={categories}
+            selected={selectedCategory}
+            onSelect={setSelectedCategory}
+          />
+        </section>
+
+        <section
+          id="eventos"
+          className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-12 sm:px-6 lg:px-8"
+        >
+          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-blue-100/80 pb-6">
+            <div>
+              <h2 className="font-display text-2xl font-black tracking-tight text-blue-950 sm:text-3xl">
+                PrÃ³ximos eventos
+              </h2>
+              <p className="mt-1 text-sm font-medium text-slate-600">
+                {filteredEvents.length}{' '}
+                {filteredEvents.length === 1 ? 'evento' : 'eventos'}
+                {selectedCategory !== 'Todos' && (
+                  <>
+                    {' '}en{' '}
+                    <span className="font-bold text-blue-900 underline decoration-blue-300">
+                      {selectedCategory}
+                    </span>
+                  </>
+                )}
+              </p>
+            </div>
+
+            <SearchBar value={search} onChange={setSearch} />
+          </div>
+
+          {filteredEvents.length > 0 ? (
+            <EventList events={filteredEvents} onSelectEvent={openEvent} />
+          ) : (
+            <EmptyState onReset={resetFilters} />
+          )}
+        </section>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
+
+===== resources/js/Components/EventCard.jsx =====
+
+import { CalendarDays, MapPin } from 'lucide-react'
+import { formatDate, formatPrice } from '../utils/format'
+
+function EventCard({ title, category, date, location, image, price, onView }) {
+  return (
+    <article className="group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/10">
+      <div className="relative aspect-[16/10] overflow-hidden">
+        <img
+          src={image}
+          alt={title}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-pine-800 backdrop-blur">
+          {category}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="font-display text-lg font-bold leading-snug text-pine-950">{title}</h3>
+
+        <ul className="mt-3 space-y-1.5 text-sm text-pine-700/80">
+        <li className="flex items-center gap-2">
+  <CalendarDays className="h-4 w-4 shrink-0 text-blue-400" />
+  <span className="capitalize">{formatDate(date)}</span>
+</li>
+<li className="flex items-center gap-2">
+  <MapPin className="h-4 w-4 shrink-0 text-blue-400" />
+  {location}
+</li>
+        </ul>
+
+        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+          <span
+            className={`font-display text-lg font-bold ${
+              price === 0 ? 'text-pine-500' : 'text-pine-950'
+            }`}
+          >
+            {formatPrice(price)}
+          </span>
+     <button
+  type="button"
+  onClick={onView}
+  className="rounded-full bg-blue-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-800"
+>
+  Ver evento
+</button>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+export default EventCard
+
+
+===== resources/js/Components/EventList.jsx =====
+
+import EventCard from './EventCard'
+
+function EventList({ events, onSelectEvent }) {
+  return (
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {events.map((event) => (
+        <EventCard
+          key={event.id}
+          title={event.title}
+          category={event.category?.name}
+          date={event.date}
+          location={event.location}
+          image={event.image}
+          price={event.price}
+          onView={() => onSelectEvent(event)}
+        />
+      ))}
+    </div>
+  )
+}
+
+export default EventList
+
+===== resources/js/Components/EventPage.jsx =====
+
+import { ArrowLeft, CalendarDays, Clock, MapPin } from 'lucide-react'
+import { formatDate, formatPrice } from '../utils/format'
+
+// PÃ¡gina de detalle del evento
+function EventPage({ event, onBack }) {
+  return (
+    <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+      {/* BotÃ³n Volver */}
+      <button
+        type="button"
+        onClick={onBack}
+        className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-blue-950 transition-colors hover:bg-blue-50"
+      >
+        <ArrowLeft className="h-4 w-4 text-blue-700" />
+        Volver a eventos
+      </button>
+
+      {/* Tarjeta contenedora principal */}
+      <div className="mt-4 overflow-hidden rounded-3xl bg-white shadow-xl ring-1 shadow-blue-950/5 ring-blue-100">
+        <img
+          src={event.image}
+          alt={event.title}
+          className="aspect-[16/7] w-full object-cover"
+        />
+
+        <div className="p-6 sm:p-10">
+          {/* Badge de categorÃ­a */}
+          <span className="inline-block rounded-full border border-blue-200/60 bg-blue-50 px-3.5 py-1 text-xs font-bold tracking-wider text-blue-800 uppercase">
+            {event.category?.name}
+          </span>
+
+          {/* TÃ­tulo y descripciÃ³n */}
+          <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-blue-950 sm:text-4xl">
+            {event.title}
+          </h1>
+          <p className="mt-3 text-lg leading-relaxed text-slate-600">
+            {event.description}
+          </p>
+
+          {/* Datos destacados (fecha, ubicaciÃ³n, precio) */}
+          <ul className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 border-y border-blue-100/80 py-4 text-sm font-medium text-slate-700">
+            <li className="flex items-center gap-2">
+              <CalendarDays className="h-5 w-5 text-blue-400" />
+              <span className="capitalize">{formatDate(event.date)}</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <MapPin className="h-5 w-5 text-blue-400" />
+              <span>{event.location}</span>
+            </li>
+            <li className="ml-auto rounded-xl border border-blue-200/80 bg-blue-50 px-3 py-1 font-display text-base font-extrabold text-blue-950 sm:ml-0">
+              {formatPrice(event.price)}
+            </li>
+          </ul>
+
+          {/* Banner "PrÃ³ximamente mÃ¡s informaciÃ³n" */}
+          <div className="mt-8 flex flex-col items-center rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/50 px-6 py-10 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-500 ring-4 ring-blue-50">
+              <Clock className="h-6 w-6" />
+            </span>
+            <h2 className="mt-4 font-display text-xl font-bold text-blue-950">
+              PrÃ³ximamente mÃ¡s informaciÃ³n
+            </h2>
+            <p className="mt-1 max-w-sm text-sm leading-relaxed text-slate-600">
+              Estamos preparando el detalle completo de este evento: recorrido, cronograma e inscripciÃ³n.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default EventPage
+
+===== resources/js/Components/CategoryList.jsx =====
+
+
+import CategoryCard from './CategoryCard'
+
+function CategoryList({ categories, selected, onSelect }) {
+  return (
+    <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+
+      <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+        CategorÃ­as
+      </h2>
+
+      <p className="mt-1 text-pine-700/80">
+        ElegÃ­ una disciplina para filtrar los eventos.
+      </p>
+
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7">
+
+        <CategoryCard
+          name="Todos"
+          icon="LayoutGrid"
+          description="Todas las disciplinas"
+          active={selected === 'Todos'}
+          onSelect={onSelect}
+        />
+
+        {categories.map((category) => (
+          <CategoryCard
+            key={category.id}
+            name={category.name}
+            icon={category.icon}
+            description={category.description}
+            active={selected === category.name}
+            onSelect={onSelect}
+          />
+        ))}
+
+      </div>
+    </section>
+  )
+}
+
+export default CategoryList
+
+
+===== resources/js/Components/CategoryCard.jsx =====
+
+import {
+  LayoutGrid,
+  ShieldBan,
+  SportShoe,
+  Volleyball,
+  Waves,
+  Trophy,
+  Dumbbell
+} from 'lucide-react'
+
+const icons = {
+  LayoutGrid,
+  ShieldBan,
+  SportShoe,
+  Volleyball,
+  Waves,
+  Trophy,
+  Dumbbell
+}
+function CategoryCard({ name, icon, description, active, onSelect }) {
+  const Icon = icons[icon] ?? LayoutGrid
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(name)}
+      aria-pressed={active}
+      className={`flex w-full items-center gap-3 rounded-2xl p-3 sm:p-4 xl:flex-col xl:items-start text-left ring-1 transition-all hover:-translate-y-0.5 hover:shadow-md ${
+        active
+  ? 'bg-[#164E63] text-[#FFFFF0] ring-[#164E63]'
+  : 'bg-[#FFFFF0] text-[#164E63] ring-[#D8D5C4] hover:bg-[#F2F0DF] hover:ring-[#164E63]'
+      }`}
+    >
+      <span
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+         active
+  ? 'bg-[#FFFFF0] text-[#164E63]'
+  : 'bg-[#E8E5D5] text-[#164E63]'
+        }`}
+      >
+        <Icon className="h-5 w-5" />
+      </span>
+      <span className="min-w-0">
+        <span className="block font-display font-semibold leading-tight">{name}</span>
+        <span className={`hidden text-sm leading-snug sm:block ${active ? 'text-[#FFFFF0]' : 'text-[#164E63]/70'}`}>
+          {description}
+        </span>
+      </span>
+    </button>
+  )
+}
+
+export default CategoryCard
+
+
+===== resources/js/Components/Header.jsx =====
+
+import { useState } from 'react'
+import { Menu, X, User } from 'lucide-react'
+import Logo from './Logo'
+
+const links = [
+  { label: 'Inicio', href: '#inicio' },
+  { label: 'Eventos', href: '#eventos' },
+  { label: 'Favoritos', href: '#favoritos' },
+]
+
+function Header({ onNavigate }) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-blue-100 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Logo onClick={onNavigate} />
+
+        {/* NavegaciÃ³n escritorio */}
+        <nav className="hidden items-center gap-8 md:flex">
+          {links.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              onClick={onNavigate}
+              className="text-sm font-semibold text-slate-700 transition-colors hover:text-blue-200"
+            >
+              {link.label}
+            </a>
+          ))}
+          <button
+            type="button"
+            className="flex items-center gap-2 rounded-full bg-blue-900 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-800 shadow-sm"
+          >
+            <User className="h-4 w-4" />
+            Iniciar sesiÃ³n
+          </button>
+        </nav>
+
+        {/* BotÃ³n menÃº mobile */}
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          className="rounded-lg p-2 text-blue-950 hover:bg-blue-50 md:hidden"
+          aria-label={open ? 'Cerrar menÃº' : 'Abrir menÃº'}
+          aria-expanded={open}
+        >
+          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
+      </div>
+
+      {/* NavegaciÃ³n mobile */}
+      {open && (
+        <nav className="border-t border-blue-100 bg-white px-4 pb-4 md:hidden">
+          {links.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              onClick={() => {
+                setOpen(false);
+                onNavigate?.();
+              }}
+              className="block rounded-lg px-3 py-3 font-semibold text-slate-800 hover:bg-blue-50 hover:text-blue-900"
+            >
+              {link.label}
+            </a>
+          ))}
+          <button
+            type="button"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-blue-900 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800"
+          >
+            <User className="h-4 w-4" />
+            Iniciar sesiÃ³n
+          </button>
+        </nav>
+      )}
+    </header>
+  )
+}
+
+export default Header
+
+
+===== resources/js/Components/SearchBar.jsx =====
+
+import { Search, X } from 'lucide-react'
+
+function SearchBar({ value, onChange }) {
+  return (
+    <div className="relative w-full sm:max-w-sm">
+      {/* Icono de Lupa en tono azul institucional con opacidad */}
+      <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-blue-900/50" />
+      
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Buscar evento por nombreâ€¦"
+        aria-label="Buscar evento por nombre"
+        className="w-full rounded-full border border-blue-200 bg-white py-3 pl-12 pr-11 text-blue-950 placeholder:text-blue-900/40 focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-100 transition-all [&::-webkit-search-cancel-button]:hidden shadow-sm"
+      />
+
+      {/* BotÃ³n para limpiar bÃºsqueda */}
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange('')}
+          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-blue-900/60 hover:bg-blue-50 hover:text-blue-900 transition-colors"
+          aria-label="Limpiar bÃºsqueda"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+export default SearchBar
+
+
+===== resources/js/data/categories.js =====
+
+// CategorÃ­as de la plataforma. El campo `id` coincide con `event.category`.
+
+const categories = [
+  {
+    id: 'FÃºtbol',
+    icon: 'ShieldBan',
+    description: 'Partidos y entrenamientos de fÃºtbol'
+  },
+  {
+    id: 'BÃ¡squet',
+    icon: 'SportShoe',
+    description: 'Encuentros y torneos de bÃ¡squet'
+  },
+  {
+    id: 'VÃ³ley',
+    icon: 'Volleyball',
+    description: 'Partidos y torneos de vÃ³ley'
+  },
+  {
+    id: 'NataciÃ³n',
+    icon: 'Waves',
+    description: 'Competencias y actividades acuÃ¡ticas'
+  },
+  {
+    id: 'PÃ¡del',
+    icon: 'Trophy',
+    description: 'Partidos y torneos de pÃ¡del'
+  },
+  {
+    id: 'Boxeo',
+    icon: 'Dumbbell',
+    description: 'Entrenamientos y encuentros de boxeo'
+  },
+]
+
+export default categories
+
+===== resources/js/utils/format.js =====
+
+const dateFormatter = new Intl.DateTimeFormat('es-AR', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
+
+const priceFormatter = new Intl.NumberFormat('es-AR', {
+  style: 'currency',
+  currency: 'ARS',
+  maximumFractionDigits: 0,
+})
+
+// Se agrega la hora para que la fecha no se corra un dÃ­a por la zona horaria
+export const formatDate = (isoDate) => dateFormatter.format(new Date(`${isoDate}T00:00:00`))
+
+// MySQL devuelve el precio como texto ("0.00"), por eso se convierte con Number()
+export const formatPrice = (price) =>
+  Number(price) === 0 ? 'Gratis' : priceFormatter.format(price)
+
+===== package.json =====
+
+{
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.0.0",
+        "@vitejs/plugin-react": "^5.2.0",
+        "axios": "^1.11.0",
+        "concurrently": "^9.0.1",
+        "laravel-vite-plugin": "^2.0.0",
+        "tailwindcss": "^4.0.0",
+        "vite": "^7.0.7"
+    },
+    "dependencies": {
+        "@inertiajs/react": "^3.11.0",
+        "lucide-react": "^1.73.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1"
+    }
+}
+

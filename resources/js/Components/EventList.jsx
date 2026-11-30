@@ -7,7 +7,7 @@ function EventList({ events, onSelectEvent }) {
         <EventCard
           key={event.id}
           title={event.title}
-          category={event.category}
+          category={event.category?.name}
           date={event.date}
           location={event.location}
           image={event.image}

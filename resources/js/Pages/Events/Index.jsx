@@ -7,10 +7,9 @@ import EventList from '../../Components/EventList';
 import EmptyState from '../../Components/EmptyState';
 import EventPage from '../../Components/EventPage';
 import Footer from '../../Components/Footer';
-import categories from '../../data/categories';
 
 // Los eventos llegan como prop desde EventController (MySQL)
-export default function Index({ events }) {
+export default function Index({ events, categories }) {
   const [selectedCategory, setSelectedCategory] = useState('Todos');
   const [search, setSearch] = useState('');
   // Evento abierto en la página de detalle (null = pantalla principal)
@@ -20,7 +19,7 @@ export default function Index({ events }) {
   const query = search.trim().toLowerCase();
   const filteredEvents = events.filter((event) => {
     const matchesCategory =
-      selectedCategory === 'Todos' || event.category === selectedCategory;
+      selectedCategory === 'Todos' || event.category?.name === selectedCategory;
     const matchesSearch = event.title.toLowerCase().includes(query);
     return matchesCategory && matchesSearch;
   });

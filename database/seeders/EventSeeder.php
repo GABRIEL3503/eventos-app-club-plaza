@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Event;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class EventSeeder extends Seeder
@@ -102,8 +104,20 @@ class EventSeeder extends Seeder
             ],
         ];
 
-        foreach ($events as $event) {
-            Event::create($event);
+        $admin = User::where('email', 'admin@clubplaza.com')->first();
+        $organizador = User::where('email', 'organizador@clubplaza.com')->first();
+
+        foreach ($events as $i => $data) {
+            // Busca la categoría por nombre y la reemplaza por su id
+            $category = Category::where('name', $data['category'])->firstOrFail();
+            unset($data['category']);
+
+            Event::create([
+                ...$data,
+                'category_id' => $category->id,
+                // Reparte los eventos entre organizador y admin
+                'user_id' => $i % 2 === 0 ? $organizador->id : $admin->id,
+            ]);
         }
     }
 }

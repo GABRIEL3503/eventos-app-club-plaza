@@ -26,10 +26,10 @@ function CategoryList({ categories, selected, onSelect }) {
         {categories.map((category) => (
           <CategoryCard
             key={category.id}
-            name={category.id}
+            name={category.name}
             icon={category.icon}
             description={category.description}
-            active={selected === category.id}
+            active={selected === category.name}
             onSelect={onSelect}
           />
         ))}
