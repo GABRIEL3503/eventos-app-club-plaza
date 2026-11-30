@@ -9,7 +9,7 @@ function CategoryList({ categories, selected, onSelect }) {
         Categorías
       </h2>
 
-      <p className="mt-1 text-pine-700/80">
+      <p className="mt-1 text-slate-600"> 
         Elegí una disciplina para filtrar los eventos.
       </p>
 
