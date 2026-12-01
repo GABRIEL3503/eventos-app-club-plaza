@@ -11,29 +11,43 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Primero los roles y permisos
+        // 1. Crear categorías
+        $this->call(CategorySeeder::class);
+
+        // 2. Crear roles y permisos
         $this->call(RoleSeeder::class);
 
-        // Usuario Administrador: este rol se asigna SOLO desde el seeder
-        $admin = User::create([
-            'name' => 'Administrador',
-            'email' => 'admin@clubplaza.com',
-            'password' => Hash::make('password'),
-        ]);
-        $admin->roles()->attach(Role::where('name', 'admin')->value('id'));
+        // 3. Buscar el rol Administrador
+        $adminRole = Role::where('name', 'admin')->firstOrFail();
 
-        // Usuario Organizador
-        $organizador = User::create([
-            'name' => 'Organizador',
-            'email' => 'organizador@clubplaza.com',
-            'password' => Hash::make('password'),
-        ]);
-        $organizador->roles()->attach(Role::where('name', 'organizador')->value('id'));
+        // 4. Buscar el rol Organizador
+        $organizadorRole = Role::where('name', 'organizador')->firstOrFail();
 
-        // Después categorías y eventos (necesitan usuarios)
-        $this->call([
-            CategorySeeder::class,
-            EventSeeder::class,
-        ]);
+        // 5. Crear o actualizar el usuario Administrador
+        $admin = User::updateOrCreate(
+            ['email' => 'admin@clubplaza.com'],
+            [
+                'name' => 'Administrador',
+                'password' => Hash::make('password'),
+            ]
+        );
+
+        // 6. Asignar el rol Administrador
+        $admin->roles()->sync([$adminRole->id]);
+
+        // 7. Crear o actualizar el usuario Organizador
+        $organizador = User::updateOrCreate(
+            ['email' => 'organizador@clubplaza.com'],
+            [
+                'name' => 'Organizador',
+                'password' => Hash::make('password'),
+            ]
+        );
+
+        // 8. Asignar el rol Organizador
+        $organizador->roles()->sync([$organizadorRole->id]);
+
+        // 9. Cargar eventos de prueba
+        $this->call(EventSeeder::class);
     }
 }

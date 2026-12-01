@@ -10,7 +10,7 @@ class RoleSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Crear los permisos
+        // 1. Crear o actualizar los permisos
         $permissions = [
             'events.create'     => 'Crear eventos',
             'events.update.any' => 'Editar cualquier evento',
@@ -20,25 +20,38 @@ class RoleSeeder extends Seeder
         ];
 
         foreach ($permissions as $name => $label) {
-            Permission::create(['name' => $name, 'label' => $label]);
+            Permission::updateOrCreate(
+                ['name' => $name],
+                ['label' => $label]
+            );
         }
 
-        // 2. Crear los roles
-        $admin = Role::create(['name' => 'admin', 'label' => 'Administrador']);
-        $organizador = Role::create(['name' => 'organizador', 'label' => 'Organizador']);
+        // 2. Crear o actualizar los roles
+        $admin = Role::updateOrCreate(
+            ['name' => 'admin'],
+            ['label' => 'Administrador']
+        );
 
-        // 3. Asignar permisos a cada rol (se guarda en permission_role)
-        // Admin: puede editar y eliminar CUALQUIER evento
-        $admin->permissions()->attach(
+        $organizador = Role::updateOrCreate(
+            ['name' => 'organizador'],
+            ['label' => 'Organizador']
+        );
+
+        // 3. Asignar permisos al Administrador
+        $admin->permissions()->sync(
             Permission::whereIn('name', [
-                'events.create', 'events.update.any', 'events.delete.any',
+                'events.create',
+                'events.update.any',
+                'events.delete.any',
             ])->pluck('id')
         );
 
-        // Organizador: solo puede editar y eliminar SUS eventos
-        $organizador->permissions()->attach(
+        // 4. Asignar permisos al Organizador
+        $organizador->permissions()->sync(
             Permission::whereIn('name', [
-                'events.create', 'events.update.own', 'events.delete.own',
+                'events.create',
+                'events.update.own',
+                'events.delete.own',
             ])->pluck('id')
         );
     }

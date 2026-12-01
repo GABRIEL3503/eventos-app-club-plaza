@@ -11,6 +11,7 @@ class EventSeeder extends Seeder
 {
     public function run(): void
     {
+        // 1. Definir los eventos
         $events = [
             [
                 'title' => 'Torneo de Fútbol Plaza Huincul',
@@ -104,20 +105,31 @@ class EventSeeder extends Seeder
             ],
         ];
 
-        $admin = User::where('email', 'admin@clubplaza.com')->first();
-        $organizador = User::where('email', 'organizador@clubplaza.com')->first();
+        // 2. Obtener los usuarios
+        $admin = User::where('email', 'admin@clubplaza.com')->firstOrFail();
 
+        $organizador = User::where('email', 'organizador@clubplaza.com')->firstOrFail();
+
+        // 3. Crear o actualizar cada evento
         foreach ($events as $i => $data) {
-            // Busca la categoría por nombre y la reemplaza por su id
+
+            // Buscar la categoría
             $category = Category::where('name', $data['category'])->firstOrFail();
+
+            // Guardar el nombre de la categoría para buscarla
             unset($data['category']);
 
-            Event::create([
-                ...$data,
-                'category_id' => $category->id,
-                // Reparte los eventos entre organizador y admin
-                'user_id' => $i % 2 === 0 ? $organizador->id : $admin->id,
-            ]);
+            // Crear o actualizar el evento por título
+            Event::updateOrCreate(
+                ['title' => $data['title']],
+                [
+                    ...$data,
+                    'category_id' => $category->id,
+                    'user_id' => $i % 2 === 0
+                        ? $organizador->id
+                        : $admin->id,
+                ]
+            );
         }
     }
 }
