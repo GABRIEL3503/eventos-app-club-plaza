@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Event;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -28,6 +29,13 @@ class HandleInertiaRequests extends Middleware
                     'email' => $user->email,
                     'roles' => $user->roles()->pluck('name'),
                 ] : null,
+                'can' => [
+                    'createEvent' => $user?->can('create', Event::class) ?? false,
+                ],
+            ],
+            // Mensajes de éxito después de crear, editar o eliminar
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
             ],
         ];
     }
