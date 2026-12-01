@@ -15,22 +15,53 @@ class EventController extends Controller
     // Listado público, paginado y con filtros desde el servidor
     public function index(Request $request)
     {
-        $filters = $request->only(['search', 'category']);
+        // Capturamos los filtros enviados desde React
+        $filters = $request->only([
+            'search',
+            'category_id',
+            'min_price',
+            'max_price',
+            'date_from',
+            'date_to',
+        ]);
 
-        $events = Event::with('category')
-            ->when($filters['search'] ?? null, function ($query, $search) {
-                $query->where('title', 'like', "%{$search}%");
+        // Consulta dinámica con Eloquent + relaciones
+        $events = Event::with(['category', 'user'])
+            // 1. Filtro por texto (título o ubicación)
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = $request->input('search');
+                $query->where(function ($q) use ($search) {
+                    $q->where('title', 'like', "%{$search}%")
+                      ->orWhere('location', 'like', "%{$search}%");
+                });
             })
-            ->when($filters['category'] ?? null, function ($query, $category) {
-                $query->whereHas('category', fn ($q) => $q->where('name', $category));
+            // 2. Filtro por categoría (relación category_id)
+            ->when($request->filled('category_id'), function ($query) use ($request) {
+                $query->where('category_id', $request->input('category_id'));
             })
-            ->orderBy('date')
+            // 3. Filtro por precio mínimo
+            ->when($request->filled('min_price'), function ($query) use ($request) {
+                $query->where('price', '>=', $request->input('min_price'));
+            })
+            // 4. Filtro por precio máximo
+            ->when($request->filled('max_price'), function ($query) use ($request) {
+                $query->where('price', '<=', $request->input('max_price'));
+            })
+            // 5. Filtro por fecha desde
+            ->when($request->filled('date_from'), function ($query) use ($request) {
+                $query->whereDate('date', '>=', $request->input('date_from'));
+            })
+            // 6. Filtro por fecha hasta
+            ->when($request->filled('date_to'), function ($query) use ($request) {
+                $query->whereDate('date', '<=', $request->input('date_to'));
+            })
+            ->orderBy('date', 'asc')
             ->paginate(9)
-            ->withQueryString(); // mantiene los filtros al cambiar de página
+            ->withQueryString(); // Mantiene los filtros en la URL al cambiar de página
 
         return Inertia::render('Events/Index', [
             'events' => $events,
-            'categories' => Category::all(),
+            'categories' => Category::orderBy('name')->get(),
             'filters' => $filters,
         ]);
     }
