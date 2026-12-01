@@ -14,6 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\HandleInertiaRequests::class,
         ]);
+
+        // Sin sesión → /login | Con sesión entrando a /login → /eventos
+        $middleware->redirectGuestsTo('/login');
+        $middleware->redirectUsersTo('/eventos');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

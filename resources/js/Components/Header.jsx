@@ -1,15 +1,18 @@
 import { useState } from 'react'
-import { Menu, X, User } from 'lucide-react'
+import { Link, usePage } from '@inertiajs/react'
+import { Menu, X, User, LogOut } from 'lucide-react'
 import Logo from './Logo'
 
 const links = [
-  { label: 'Inicio', href: '#inicio' },
-  { label: 'Eventos', href: '#eventos' },
-  { label: 'Favoritos', href: '#favoritos' },
+  { label: 'Inicio', href: '/eventos#inicio' },
+  { label: 'Eventos', href: '/eventos#eventos' },
 ]
 
 function Header({ onNavigate }) {
   const [open, setOpen] = useState(false)
+  // Usuario logueado (llega desde HandleInertiaRequests)
+  const { auth } = usePage().props
+  const user = auth?.user
 
   return (
     <header className="sticky top-0 z-30 border-b border-blue-100 bg-white/95 backdrop-blur">
@@ -23,18 +26,34 @@ function Header({ onNavigate }) {
               key={link.label}
               href={link.href}
               onClick={onNavigate}
-              className="text-sm font-semibold text-slate-700 transition-colors hover:text-blue-200"
+              className="text-sm font-semibold text-slate-700 transition-colors hover:text-blue-900"
             >
               {link.label}
             </a>
           ))}
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-full bg-blue-900 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-800 shadow-sm"
-          >
-            <User className="h-4 w-4" />
-            Iniciar sesión
-          </button>
+
+          {user ? (
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-semibold text-blue-950">Hola, {user.name}</span>
+              <Link
+                href="/logout"
+                method="post"
+                as="button"
+                className="flex items-center gap-2 rounded-full border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-900 transition-colors hover:bg-blue-50"
+              >
+                <LogOut className="h-4 w-4" />
+                Salir
+              </Link>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="flex items-center gap-2 rounded-full bg-blue-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-800"
+            >
+              <User className="h-4 w-4" />
+              Iniciar sesión
+            </Link>
+          )}
         </nav>
 
         {/* Botón menú mobile */}
@@ -57,21 +76,34 @@ function Header({ onNavigate }) {
               key={link.label}
               href={link.href}
               onClick={() => {
-                setOpen(false);
-                onNavigate?.();
+                setOpen(false)
+                onNavigate?.()
               }}
               className="block rounded-lg px-3 py-3 font-semibold text-slate-800 hover:bg-blue-50 hover:text-blue-900"
             >
               {link.label}
             </a>
           ))}
-          <button
-            type="button"
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-blue-900 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800"
-          >
-            <User className="h-4 w-4" />
-            Iniciar sesión
-          </button>
+
+          {user ? (
+            <Link
+              href="/logout"
+              method="post"
+              as="button"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border border-blue-200 px-5 py-3 text-sm font-semibold text-blue-900 hover:bg-blue-50"
+            >
+              <LogOut className="h-4 w-4" />
+              Salir ({user.name})
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-blue-900 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800"
+            >
+              <User className="h-4 w-4" />
+              Iniciar sesión
+            </Link>
+          )}
         </nav>
       )}
     </header>

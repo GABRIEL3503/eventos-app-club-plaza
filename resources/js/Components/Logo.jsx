@@ -2,7 +2,7 @@
 function Logo({ light = false, onClick }) {
   return (
     <a 
-      href="#inicio" 
+      href="/eventos#inicio" 
       onClick={onClick} 
       className="flex items-center gap-2.5 group" 
       aria-label="Club Atlético Plaza Huincul, ir al inicio"
