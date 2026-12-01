@@ -1,7 +1,8 @@
+import { Link } from '@inertiajs/react'
 import { CalendarDays, MapPin } from 'lucide-react'
 import { formatDate, formatPrice } from '../utils/format'
 
-function EventCard({ title, category, date, location, image, price, onView }) {
+function EventCard({ title, category, date, location, image, price, href }) {
   const isFree = Number(price) === 0
 
   return (
@@ -40,13 +41,12 @@ function EventCard({ title, category, date, location, image, price, onView }) {
           >
             {formatPrice(price)}
           </span>
-          <button
-            type="button"
-            onClick={onView}
+          <Link
+            href={href}
             className="rounded-full bg-blue-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-800"
           >
             Ver evento
-          </button>
+          </Link>
         </div>
       </div>
     </article>

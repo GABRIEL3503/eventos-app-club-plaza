@@ -1,6 +1,6 @@
 import EventCard from './EventCard'
 
-function EventList({ events, onSelectEvent }) {
+function EventList({ events }) {
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {events.map((event) => (
@@ -10,9 +10,9 @@ function EventList({ events, onSelectEvent }) {
           category={event.category?.name}
           date={event.date}
           location={event.location}
-          image={event.image}
+          image={event.image_url}
           price={event.price}
-          onView={() => onSelectEvent(event)}
+          href={`/eventos/${event.id}`}
         />
       ))}
     </div>

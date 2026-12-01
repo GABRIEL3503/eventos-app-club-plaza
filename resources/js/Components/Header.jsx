@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, usePage } from '@inertiajs/react'
-import { Menu, X, User, LogOut } from 'lucide-react'
+import { Menu, X, User, LogOut, LayoutDashboard } from 'lucide-react'
 import Logo from './Logo'
 
 const links = [
@@ -34,6 +34,13 @@ function Header({ onNavigate }) {
 
           {user ? (
             <div className="flex items-center gap-4">
+              <Link
+                href="/dashboard"
+                className="flex items-center gap-2 text-sm font-semibold text-slate-700 transition-colors hover:text-blue-900"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                Mi panel
+              </Link>
               <span className="text-sm font-semibold text-blue-950">Hola, {user.name}</span>
               <Link
                 href="/logout"
@@ -84,6 +91,16 @@ function Header({ onNavigate }) {
               {link.label}
             </a>
           ))}
+
+          {user && (
+            <Link
+              href="/dashboard"
+              onClick={() => setOpen(false)}
+              className="block rounded-lg px-3 py-3 font-semibold text-slate-800 hover:bg-blue-50 hover:text-blue-900"
+            >
+              Mi panel
+            </Link>
+          )}
 
           {user ? (
             <Link
