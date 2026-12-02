@@ -1,10 +1,11 @@
+
 import { useState } from 'react'
 import { Link, useForm } from '@inertiajs/react'
 import { ArrowLeft, ImagePlus } from 'lucide-react'
 import AppLayout from '../../Layouts/AppLayout'
 import FormField, { inputClass } from '../../Components/FormField'
 
-// Formulario único para crear y editar. Si llega "event", es edición
+// Formulario único para crear y editar eventos
 export default function Form({ event, categories }) {
   const isEdit = Boolean(event)
 
@@ -16,7 +17,6 @@ export default function Form({ event, categories }) {
     price: event?.price ?? '',
     category_id: event?.category_id ?? '',
     image: null,
-    // Los archivos solo viajan por POST: se simula PUT con _method
     ...(isEdit && { _method: 'put' }),
   })
 
@@ -35,20 +35,23 @@ export default function Form({ event, categories }) {
 
   return (
     <AppLayout title={isEdit ? 'Editar evento' : 'Nuevo evento'}>
-      <section className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-3xl px-4 py-10 text-slate-900 dark:text-slate-100 sm:px-6 lg:px-8">
+
+        {/* Volver al panel */}
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-blue-950 hover:bg-blue-50"
+          className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-blue-950 transition-colors hover:bg-blue-50 dark:text-blue-200 dark:hover:bg-slate-800"
         >
-          <ArrowLeft className="h-4 w-4 text-blue-700" />
+          <ArrowLeft className="h-4 w-4 text-blue-700 dark:text-blue-400" />
           Volver al panel
         </Link>
 
+        {/* Formulario */}
         <form
           onSubmit={submit}
-          className="mt-4 space-y-5 rounded-3xl bg-white p-6 shadow-xl ring-1 ring-blue-100 sm:p-8"
+          className="mt-4 space-y-5 rounded-3xl bg-white p-6 shadow-xl ring-1 ring-blue-100 dark:bg-slate-800 dark:ring-slate-700 sm:p-8"
         >
-          <h1 className="font-display text-2xl font-extrabold text-blue-950">
+          <h1 className="font-display text-2xl font-extrabold text-blue-950 dark:text-blue-100">
             {isEdit ? 'Editar evento' : 'Nuevo evento'}
           </h1>
 
@@ -116,16 +119,26 @@ export default function Form({ event, categories }) {
             </FormField>
           </div>
 
-          <FormField label="Imagen (JPG, PNG o WEBP, máx. 2 MB)" error={errors.image}>
-            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 p-4 text-sm text-blue-900 hover:bg-blue-50">
+          {/* Imagen del evento */}
+          <FormField
+            label="Imagen (JPG, PNG o WEBP, máx. 2 MB)"
+            error={errors.image}
+          >
+            <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 p-4 text-sm text-blue-900 transition-colors hover:bg-blue-50 dark:border-slate-600 dark:bg-slate-700/50 dark:text-blue-200 dark:hover:bg-slate-700">
               {preview ? (
-                <img src={preview} alt="Vista previa" className="max-h-56 rounded-xl object-cover" />
+                <img
+                  src={preview}
+                  alt="Vista previa"
+                  className="max-h-56 rounded-xl object-cover"
+                />
               ) : (
-                <ImagePlus className="h-8 w-8 text-blue-400" />
+                <ImagePlus className="h-8 w-8 text-blue-400 dark:text-blue-300" />
               )}
+
               <span className="font-semibold">
                 {preview ? 'Cambiar imagen' : 'Elegir imagen'}
               </span>
+
               <input
                 type="file"
                 accept=".jpg,.jpeg,.png,.webp"
@@ -133,24 +146,35 @@ export default function Form({ event, categories }) {
                 className="hidden"
               />
             </label>
+
             {progress && (
-              <progress value={progress.percentage} max="100" className="mt-2 w-full" />
+              <progress
+                value={progress.percentage}
+                max="100"
+                className="mt-2 w-full"
+              />
             )}
           </FormField>
 
+          {/* Botones */}
           <div className="flex justify-end gap-3 pt-2">
             <Link
               href="/dashboard"
-              className="rounded-full px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+              className="rounded-full px-5 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
             >
               Cancelar
             </Link>
+
             <button
               type="submit"
               disabled={processing}
-              className="rounded-full bg-blue-900 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-50"
+              className="rounded-full bg-blue-900 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-50 dark:bg-blue-700 dark:hover:bg-blue-600"
             >
-              {processing ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Crear evento'}
+              {processing
+                ? 'Guardando…'
+                : isEdit
+                  ? 'Guardar cambios'
+                  : 'Crear evento'}
             </button>
           </div>
         </form>

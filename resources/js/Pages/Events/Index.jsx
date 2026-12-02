@@ -24,7 +24,7 @@ export default function Index({ events, categories, filters }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100">
       <Head title="Eventos - Club Atlético Plaza Huincul" />
       <Header />
 
@@ -39,12 +39,14 @@ export default function Index({ events, categories, filters }) {
           <AdvancedFilters categories={categories} initialFilters={filters} />
 
           {/* Encabezado de resultados */}
-          <div className="flex items-center justify-between border-b border-blue-100 pb-4">
+          {/* Encabezado de resultados */}
+            <div className="flex items-center justify-between border-b border-blue-100 pb-4 dark:border-slate-700">
             <div>
-              <h2 className="font-display text-2xl font-black tracking-tight text-blue-950 sm:text-3xl">
-                Próximos eventos
+              <h2 className="font-display text-2xl font-black tracking-tight text-blue-950 dark:text-blue-200 sm:text-3xl">
+                  Próximos eventos
               </h2>
-              <p className="mt-1 text-sm font-medium text-slate-600">
+
+              <p className="mt-1 text-sm font-medium text-slate-600 dark:text-slate-400">
                 Mostrando {eventItems.length} de {events.total}{' '}
                 {events.total === 1 ? 'evento encontrado' : 'eventos encontrados'}
               </p>

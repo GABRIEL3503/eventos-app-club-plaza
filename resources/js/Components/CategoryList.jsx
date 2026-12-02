@@ -3,13 +3,13 @@ import CategoryCard from './CategoryCard'
 
 function CategoryList({ categories, selected, onSelect }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 pt-16 text-slate-900 dark:text-slate-100 sm:px-6 lg:px-8">
 
       <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
         Categorías
       </h2>
 
-      <p className="mt-1 text-slate-600"> 
+      <p className="mt-1 text-slate-600 dark:text-slate-400">
         Elegí una disciplina para filtrar los eventos.
       </p>
 
