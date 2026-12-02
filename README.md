@@ -184,10 +184,11 @@ eventos-app/
 └── routes/web.php
 ```
 
-## Organización del equipo
+##Organización del equipo##
 
-Las tareas se organizaron en un tablero de **GitHub Projects**, vinculado al repositorio, donde cada tarea tiene un responsable asignado.
+Las tareas se organizaron en un tablero de GitHub Projects, vinculado al repositorio, donde cada tarea tiene un responsable asignado.
 
+Tablero del proyecto: https://github.com/users/GABRIEL3503/projects/1
 ### Aportes de cada integrante
 
 | Integrante | Tareas |
