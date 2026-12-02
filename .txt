@@ -1,0 +1,21 @@
+eventos-app/
+├── routes/web.php          ← 1. ENTRADA: qué URL va a qué controlador
+├── app/
+│   ├── Http/
+│   │   ├── Middleware/     ← 2. FILTROS: auth, guest, HandleInertiaRequests
+│   │   ├── Controllers/    ← 3. LÓGICA: reciben el request y deciden qué hacer
+│   │   └── Requests/       ← 4. VALIDACIÓN: EventRequest
+│   ├── Policies/           ← 5. PERMISOS: EventPolicy (¿puede hacerlo?)
+│   └── Models/             ← 6. DATOS: Event, User, Category, Role, Permission
+├── database/
+│   ├── migrations/         ← estructura de las tablas
+│   └── seeders/            ← datos de prueba
+├── storage/app/public/events  ← imágenes subidas
+├── resources/
+│   ├── js/
+│   │   ├── Pages/          ← 7. VISTAS: una por pantalla (las que nombra Inertia::render)
+│   │   ├── Layouts/        ← estructura común (Header + contenido + Footer)
+│   │   └── Components/     ← piezas reutilizables (EventCard, FormField, Pagination…)
+│   ├── css/app.css         ← Tailwind
+│   └── views/app.blade.php ← el único HTML: donde se monta React
+└── public/                 ← lo que ve el navegador (images/, storage/ → link)

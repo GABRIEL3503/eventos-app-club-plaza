@@ -198,7 +198,9 @@ Tablero del proyecto: https://github.com/users/GABRIEL3503/projects/1
 | **Jorge Medina** | Tabla `categories` y claves foráneas en `events` · Migración de roles, permisos y tablas pivote · Seeder de roles y usuarios · Backend del CRUD (validaciones, subida de imágenes, autorización y dashboard) |
 
 > El detalle de cada aporte se puede ver en el historial de commits del repositorio y en el tablero del proyecto.
+## Presentación
 
+Diapositivas de la defensa final: [presentacion-tp-final.pdf](docs/presentacion/presentacion-tp-final.pdf)
 ## Capturas
 
 **Listado público de eventos (sesión de Administrador)**
